@@ -1,5 +1,14 @@
 # Nhật ký cập nhật
 
+## v1.6.1 — 27/12/2026 (Sửa lỗi hiện họ Mẫu khi đã có dữ liệu, màn trắng khi mất mạng)
+- **Không còn hiện họ "Mẫu"** khi app đã nối Supabase: trước đây lúc mới mở, hoặc khi chưa tải được dữ liệu (mạng chậm, project Supabase tạm dừng), app hiện 44 người họ Mẫu thay cho họ mình. Nay app hiện màn **"Đang tải dữ liệu gia phả…"** cho tới khi có dữ liệu thật.
+- Tải không được thì hiện màn **"Chưa tải được dữ liệu gia phả"** có nút **Thử lại** và cách xử lý: kiểm mạng; project Supabase đang Paused thì Admin bấm Restore; mới cài thì kiểm đã chạy `supabase/schema.sql` và 2 biến `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`. Có mạng lại thì app tự tải lại sau khoảng 2 giây.
+- **Không còn màn trắng khi mở app lúc mất mạng**: Service Worker lưu vỏ app mới nhất mỗi lần mở có mạng (đổi tên bộ nhớ đệm sang `-v3`), mất mạng thì dùng vỏ đó; trang cũng có sẵn chữ chờ tĩnh trước khi app chạy.
+- App **chưa nối Supabase** (chưa đặt biến) vẫn hiện họ Mẫu để xem thử như cũ. Project mới cài, bảng còn trống vẫn hiện họ Mẫu và nút nạp thành viên mẫu như cũ.
+- Code mới nằm riêng ở `src/features/tai-du-lieu/`; `App.tsx` thêm 2 dòng, `useGenealogyStore.ts` sửa 2 dòng, `public/sw.js` và `index.html` sửa nhỏ.
+- Chỉ đổi code, **không có migration, không đổi dữ liệu, không thêm biến Vercel, không thêm gói npm**.
+- Nâng cấp từ v1.6.0: lấy code mới, Redeploy. Lần đầu mở sau khi cập nhật, trình duyệt có thể còn giữ bản cũ một lượt: tải lại trang (Ctrl+Shift+R trên máy tính) là dùng bản mới.
+
 ## v1.6.0 — 25/12/2026 (Bản in 120×240 mới: file PDF nét, line gọn, ô ngang)
 - Hộp **In ấn** → mục 5 có thêm thẻ **Bản in 120×240 mới (file PDF nét)**: nút **Tải PDF in 120×240** cho file PDF đúng khổ 1200×2400mm, chữ và line là nét vector nên phóng to vẫn sắc, mang thẳng ra tiệm in (~1MB); nút **Tải ảnh xem trước** cho JPEG 4800×2400 để gửi Zalo. Có 2 ô Người lập, Người thu thập (để trống thì không in, lưu trên máy).
 - **Thẻ "Xuất bản in gia phả" (mục 1) đổi sang kiểu mới**, vẫn xuất JPEG 9600×4800 như trước. Không còn kiểu vẽ cũ. Thẻ "Xuất phả đồ trực quan" không đổi.

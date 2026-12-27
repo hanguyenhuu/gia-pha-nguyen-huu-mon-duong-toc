@@ -189,6 +189,12 @@ người lạ không gọi được link gửi email.
   biến `VITE_KHUNG_IN_CO_SAN_CHU` ở bước 5). Muốn dùng ảnh riêng của dòng họ
   thì thay trong `public/images/`, `public/icon-192.png`, `public/icon-512.png`;
   ảnh khung mới không có chữ thì để trống biến đó và Redeploy.
+- Từ v1.6.1: đã nối Supabase thì app không bao giờ hiện họ Mẫu thay cho họ
+  của bạn. Lúc mở app sẽ thấy "Đang tải dữ liệu gia phả…" rồi ra dữ liệu.
+  Nếu thấy màn **"Chưa tải được dữ liệu gia phả"**: kiểm mạng rồi bấm Thử
+  lại; vẫn lỗi thì vào supabase.com xem project có đang Paused không (bấm
+  Restore, chờ vài phút); mới cài thì kiểm đã chạy `supabase/schema.sql` và
+  2 biến `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` trên Vercel.
 
 ## Đăng nhập
 
@@ -236,6 +242,9 @@ theo bản Supabase, chỉ cần thấy đủ 2 email và vai trò `admin`/`memb
 7. Từ v1.3.0: sau khi cập nhật, Admin bấm **Sao lưu** (mục "Vận hành và sao
    lưu") để có ngay một bản đầy đủ. Muốn có nút lên Drive thì thêm
    `VITE_GOOGLE_CLIENT_ID` rồi Redeploy (không bắt buộc).
+8. Từ v1.6.1: chỉ lấy code mới rồi Redeploy, không SQL, không thêm biến.
+   Máy nào đã mở app trước đây có thể còn giữ bản cũ một lượt: tải lại trang
+   (Ctrl+Shift+R trên máy tính, hoặc đóng hẳn app rồi mở lại trên điện thoại).
 
 **Cài mới từ đầu:** chỉ chạy `supabase/schema.sql` (đã gộp đủ 0001–0004),
 không chạy thêm migration. **Bản cũ nâng cấp:** không chạy lại `schema.sql`,
