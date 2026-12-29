@@ -5,7 +5,7 @@
 // Lệnh 060b: cổng không phụ thuộc realtimeStatus; tự tải lại khi có mạng;
 // Service Worker không trả vỏ index.html cũ khi offline; chữ chờ tĩnh.
 import { readFileSync } from 'node:fs';
-import { canChoDuLieu, laLoiTai, CHO_TAI_LAI_KHI_CO_MANG_MS } from '../src/features/tai-du-lieu/choDuLieu';
+import { canChoDuLieu, laLoiTai, nenTaiDuLieuSupabase, CHO_TAI_LAI_KHI_CO_MANG_MS } from '../src/features/tai-du-lieu/choDuLieu';
 
 let failed = 0, passed = 0;
 function check(name: string, cond: boolean) {
@@ -25,7 +25,15 @@ check('060b: lỗi tải rồi realtime nối lại vẫn che, vẫn màn lỗi'
 check('060b: cài mới bảng trống: store nạp họ Mẫu nên không che (Admin vẫn thấy nút nạp mẫu)', !canChoDuLieu(st({ members: new Array(44).fill(0) })));
 check('060b: chờ một chút mới tự tải lại khi có mạng', CHO_TAI_LAI_KHI_CO_MANG_MS >= 1000 && CHO_TAI_LAI_KHI_CO_MANG_MS <= 5000);
 
+// Đăng nhập lần đầu: không tải dữ liệu lúc còn là khách (anon bị Supabase
+// từ chối "permission denied"), đăng nhập xong mới tải.
+check('khách chưa đăng nhập: chưa tải dữ liệu Supabase', !nenTaiDuLieuSupabase('guest'));
+check('Admin/Thành viên đã đăng nhập: tải dữ liệu', nenTaiDuLieuSupabase('admin') && nenTaiDuLieuSupabase('member'));
+check('vai trò lạ/trống: chưa tải', !nenTaiDuLieuSupabase('') && !nenTaiDuLieuSupabase('khac'));
+
 const store = readFileSync('src/hooks/useGenealogyStore.ts', 'utf8');
+check('store: chỉ tải Supabase sau đăng nhập', store.includes('!nenTaiDuLieuSupabase(role)'));
+check('store: role đổi thì tải lại dữ liệu', store.includes('}, [bundledMembers, showToast, role]);'));
 check('store: nối Supabase thì bắt đầu rỗng', store.includes('return isSupabaseConfigured ? [] : bundledMembers;'));
 check('store: lỗi tải không còn hiện CSV gốc', !store.includes('Đang hiển thị dữ liệu CSV gốc'));
 check('store: bảng trống (cài mới) vẫn nạp họ Mẫu', /setMembers\(bundledMembers\);\s*setSupabaseNeedsSeed\(true\)/.test(store));
