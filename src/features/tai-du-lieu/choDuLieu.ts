@@ -21,3 +21,13 @@ export function laLoiTai(s: TrangThaiTai): boolean {
 
 /** Chờ sau sự kiện 'online' trước khi tự tải lại trang (mạng vừa có lại chưa ổn). */
 export const CHO_TAI_LAI_KHI_CO_MANG_MS = 2000;
+
+/**
+ * Chỉ tải dữ liệu Supabase sau khi đã đăng nhập Admin/Thành viên.
+ * Bảng chỉ cấp quyền cho authenticated: tải lúc còn là khách (anon) sẽ bị
+ * Supabase từ chối "permission denied", và nếu không tải lại sau đăng nhập
+ * thì app kẹt ở màn "Chưa tải được dữ liệu gia phả" dù mật khẩu đúng.
+ */
+export function nenTaiDuLieuSupabase(role: string): boolean {
+  return role === 'admin' || role === 'member';
+}
