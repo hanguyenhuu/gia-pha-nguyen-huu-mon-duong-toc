@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import rawBundledCsv from '../../data/gia-pha-mau.csv?raw';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { loginAttemptsFor, missingLoginEmailVars } from '../lib/loginAccounts';
+import { nenTaiDuLieuSupabase } from '../features/tai-du-lieu/choDuLieu';
 import {
   AppSettings,
   CSV_COLUMNS,
@@ -499,8 +500,12 @@ export function useGenealogyStore() {
   }, []);
 
   // Supabase Initial Fetch + Real-time Subscriptions
+  // Chỉ tải sau khi đã đăng nhập: bảng chỉ cấp quyền cho authenticated,
+  // tải lúc còn là khách bị "permission denied" và app kẹt màn lỗi dù
+  // mật khẩu đúng. role đổi (đăng nhập/đăng xuất) thì effect chạy lại:
+  // đăng nhập xong tự tải dữ liệu, không cần bấm Thử lại/tải lại trang.
   useEffect(() => {
-    if (!isSupabaseConfigured || !supabase) return;
+    if (!isSupabaseConfigured || !supabase || !nenTaiDuLieuSupabase(role)) return;
 
     let cancelled = false;
     let upgradeChannel: ReturnType<typeof supabase.channel> | null = null;
@@ -699,7 +704,7 @@ export function useGenealogyStore() {
       sb.removeChannel(channel);
       if (upgradeChannel) sb.removeChannel(upgradeChannel);
     };
-  }, [bundledMembers, showToast]);
+  }, [bundledMembers, showToast, role]);
 
   const pushUndo = useCallback((label: string, snapshot: Member[]) => {
     setUndoStack((prev) => [
