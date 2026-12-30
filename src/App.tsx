@@ -50,6 +50,7 @@ import { ManChoDuLieu, canChoDuLieu, laLoiTai } from './features/tai-du-lieu/Man
 import { MenuTrangChinh } from './features/menu-truot/MenuTrangChinh';
 import { ChuGiaiDau } from './features/menu-truot/ChuGiaiDau';
 import { NutNgoaiMenu } from './features/menu-truot/NutNgoaiMenu';
+import { NutDongTron, ThanhVeCay } from './features/menu-truot/NutDongTron';
 import type { DauVaoMenu, MaMuc } from './features/menu-truot/duLieuMenu';
 
 export function App() {
@@ -685,7 +686,7 @@ export function App() {
 
       {/* Collapsible Filter Bar (for Guest, Member, Admin on Org Chart) */}
       {showFilterBar && activeTab === 'ORG_CHART' && (
-        <div className="px-4 py-2 bg-amber-50 border-b border-amber-200 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0 z-20">
+        <div className="relative px-4 pr-16 py-2 min-h-[60px] bg-amber-50 border-b border-amber-200 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0 z-20">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-bold text-red-900">Bộ lọc phả đồ:</span>
 
@@ -753,6 +754,8 @@ export function App() {
               </>
             )}
           </div>
+          {/* Lệnh 062b: nút X tròn đóng thanh lọc, góc trên phải */}
+          <NutDongTron onClick={() => setShowFilterBar(false)} nen="sang" nhan="Đóng thanh lọc" className="absolute top-1.5 right-2" />
         </div>
       )}
 
@@ -944,6 +947,9 @@ export function App() {
           onRegisterTreeControls={registerTreeControls}
         />
       ) : (
+        <>
+        {/* Lệnh 062b: nút X tròn về cây gia phả chính */}
+        <ThanhVeCay tieuDe="Sửa thông tin & Nối nhánh" onDong={() => setActiveTab('ORG_CHART')} />
         <AdminBranchEditorTab
           members={store.members}
           unlocked={store.editTabUnlocked}
@@ -969,6 +975,7 @@ export function App() {
           }
           generateNextMemberId={store.generateNextMemberId}
         />
+        </>
       )}
       </ErrorBoundary>
 
